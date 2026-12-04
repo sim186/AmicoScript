@@ -34,7 +34,7 @@ classifiers = [
 # for Docker and development. Diarization is deliberately absent here for the
 # same reason it is absent there: transcription never imports torch.
 dependencies = [
-    "fastapi>=0.111.0",
+    "fastapi>=0.111.0,<0.136",
     "uvicorn[standard]>=0.29.0",
     "python-multipart>=0.0.9",
     "faster-whisper>=1.0.3",
