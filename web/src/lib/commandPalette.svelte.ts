@@ -1,4 +1,4 @@
-import { commandHaystack, listCommands, type Command } from "./commands";
+import { commandHaystack, listCommands } from "./commands";
 import { rank } from "./fuzzy";
 import { clientLog } from "./consoleLog.svelte";
 import { switchTab } from "./session.svelte";
@@ -66,7 +66,19 @@ export const paletteState = $state({
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 let requestSeq = 0;
-let remote: { query: string | null; results: any[] } = { query: null, results: [] };
+interface SearchHit {
+  recording_id: string;
+  filename: string;
+  kind: string;
+  title?: string;
+  alias?: string;
+  snippet?: string;
+  matched_in?: string[];
+  duration?: number;
+  status?: string;
+}
+
+let recordings: SearchHit[] = [];
 
 function modeOf(raw: string): "commands" | "recordings" | "all" {
   return MODES[raw.trim()[0]] || "all";
@@ -93,15 +105,15 @@ function commandRows(query: string, loose = false): PaletteRow[] {
   }));
 }
 
-function recordingSubtitle(hit: any): string {
+function recordingSubtitle(hit: SearchHit): string {
   if (hit.kind === "title") {
     return hit.title === hit.filename || (hit.alias || hit.filename) === hit.filename ? "" : escapeHtml(hit.filename);
   }
   return markedSnippet(hit.snippet || "");
 }
 
-function recordingMeta(hit: any): string {
-  const badges = ((hit.matched_in?.length ? hit.matched_in : [hit.kind]) as string[])
+function recordingMeta(hit: SearchHit): string {
+  const badges = (hit.matched_in?.length ? hit.matched_in : [hit.kind])
     .map((kind) => KIND_LABEL[kind] || kind)
     .map((label) => `<span class="palette-badge">${escapeHtml(label)}</span>`)
     .join("");
@@ -110,7 +122,7 @@ function recordingMeta(hit: any): string {
 }
 
 function recordingRows(): PaletteRow[] {
-  return remote.results.slice(0, MAX_RECORDINGS).map((hit) => ({
+  return recordings.slice(0, MAX_RECORDINGS).map((hit) => ({
     type: "recording",
     section: "Library",
     title: hit.alias || hit.filename,
@@ -159,49 +171,54 @@ function render(): void {
 async function runSearch(): Promise<void> {
   const raw = paletteState.query;
   const query = queryOf(raw);
-  const mode = modeOf(raw);
-  if (!query || mode === "commands") {
-    remote = { query, results: [] };
-    render();
-    return;
-  }
+  if (!paletteState.open || !query || modeOf(raw) === "commands") return;
 
   const seq = ++requestSeq;
   paletteState.searching = true;
-  render();
+  let results: SearchHit[] = [];
   try {
     const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=${MAX_RECORDINGS}`);
     if (seq !== requestSeq) return;
-    remote = { query, results: res.ok ? await res.json() : [] };
+    if (res.ok) results = await res.json();
   } catch {
-    if (seq !== requestSeq) return;
-    remote = { query, results: [] };
+    // Leave local commands and the Library shortcut available on failure.
   }
+  if (seq !== requestSeq) return;
+  recordings = results;
   paletteState.searching = false;
   render();
 }
 
-function scheduleSearch(): void {
+function invalidateSearch(): void {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(runSearch, SEARCH_DEBOUNCE_MS);
+  requestSeq++;
+  recordings = [];
+  paletteState.searching = false;
+}
+
+function scheduleSearch(): void {
+  if (paletteState.open && queryOf(paletteState.query) && modeOf(paletteState.query) !== "commands") {
+    searchTimer = setTimeout(runSearch, SEARCH_DEBOUNCE_MS);
+  }
 }
 
 export function openCommandPalette(prefill = ""): void {
   paletteState.open = true;
   paletteState.query = prefill;
   paletteState.activeIndex = 0;
-  remote = { query: null, results: [] };
+  invalidateSearch();
   render();
-  if (queryOf(prefill)) scheduleSearch();
+  scheduleSearch();
 }
 
 export function closeCommandPalette(): void {
   paletteState.open = false;
-  clearTimeout(searchTimer);
-  requestSeq++;
+  invalidateSearch();
+  paletteState.rows = [];
 }
 
 export function onPaletteInput(value: string): void {
+  invalidateSearch();
   paletteState.query = value;
   paletteState.activeIndex = 0;
   render();
