@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # CUDA build. The CPU image (Dockerfile) stays the default; this one is only
 # worth building on a machine with an NVIDIA GPU and the container toolkit.
 #
@@ -9,8 +11,8 @@
 # than at build time.
 FROM node:22-slim AS frontend-build
 WORKDIR /web
-COPY web/package.json web/package-lock.json* ./
-RUN npm ci
+COPY web/package.json web/package-lock.json web/.npmrc ./
+RUN --mount=type=cache,id=amicoscript-npm,target=/root/.npm npm ci
 COPY web/ ./
 RUN npm run build
 
@@ -38,23 +40,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN ln -sf /usr/bin/python3.11 /usr/bin/python && \
     ln -sf /usr/bin/python3.11 /usr/bin/python3
 
+RUN --mount=type=cache,id=amicoscript-pip-gpu,target=/root/.cache/pip \
+    python -m pip install --upgrade pip
+
 COPY backend/requirements.txt /tmp/requirements.txt
+RUN --mount=type=cache,id=amicoscript-pip-gpu,target=/root/.cache/pip \
+    python -m pip install -r /tmp/requirements.txt
+
+# The cu126 extra index supplies CUDA-linked PyTorch wheels for diarization.
 COPY backend/requirements-diarization-cu126.txt /tmp/requirements-diarization-cu126.txt
-
-# requirements-diarization-cu126.txt carries the cu126 extra index, so torch
-# arrives CUDA-linked rather than as the CPU wheel the other image installs.
-# Both files are installed: a container carries its whole stack, unlike the
-# packaged app, which downloads this half on first use (backend/runtime_pack.py).
-RUN python -m pip install --no-cache-dir --upgrade pip && \
-    python -m pip install --no-cache-dir -r /tmp/requirements.txt && \
-    python -m pip install --no-cache-dir -r /tmp/requirements-diarization-cu126.txt
-
-COPY backend/ backend/
-COPY --from=frontend-build /frontend/ frontend/
-COPY scripts/ scripts/
-COPY VERSION /app/VERSION
+RUN --mount=type=cache,id=amicoscript-pip-gpu,target=/root/.cache/pip \
+    python -m pip install -r /tmp/requirements-diarization-cu126.txt
 
 RUN mkdir -p backend/uploads
+
+# Keep each copy independent so a source edit only replaces its own layer.
+COPY --link backend/ backend/
+COPY --link --from=frontend-build /frontend/ frontend/
+COPY --link scripts/ scripts/
+COPY --link VERSION /app/VERSION
 
 ENV PYTHONPATH=/app/backend
 
