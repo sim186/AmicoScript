@@ -9,15 +9,6 @@ runs on any OS:
   web UI expired the heartbeat and showed the helper as dead mid-cleanup.
   The loop must keep running while a capture finalizes.
 
-Two Web-UI-side latency guards used to live here as source-text checks
-against the pre-migration ``frontend/js/*`` modules (the manual mic-modal
-track-release ordering, and the recording-chip timer never falling back to
-``Date.now()``). Both modules are gone — see
-docs/adr/0001-big-bang-web-ui-rewrite.md — and the guarantees they protected
-need re-covering as Vitest tests in web/ once the corresponding Svelte
-components exist (the chip-timer purity guarantee is already ported forward
-as web/src/lib/time.test.ts; the mic-modal one is not yet re-covered).
-
 Windows-only latency sources (device enumeration on the capture critical
 path, per-poll COM churn) cannot be exercised on a CI box; they need an
 instrumented run on a Windows host (see docs/ROADMAP.md, watcher gaps).
@@ -116,10 +107,3 @@ def test_finalize_does_not_block_the_watch_loop(monkeypatch, tmp_path):
         "capture teardown/mixing ran on the watch-loop thread, blocking "
         "detection and heartbeats for the whole duration"
     )
-
-
-# The mic-modal track-release guard and the chip-timer-never-falls-back-to-now
-# guard used to live here as source-text checks against frontend/js/library-init.js
-# and frontend/js/watcher.js. Both files are gone (docs/adr/0001-big-bang-web-ui-rewrite.md).
-# The chip-timer guarantee is ported forward as web/src/lib/time.test.ts; the
-# mic-modal one still needs re-covering in web/ once that feature is rebuilt.

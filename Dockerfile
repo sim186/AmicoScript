@@ -1,6 +1,3 @@
-# frontend/ is Vite build output (see CONTEXT.md), not committed source — this
-# stage runs the asset build so the final image never depends on a pre-built
-# frontend/ existing in the build context.
 FROM node:22-slim AS frontend-build
 WORKDIR /web
 COPY web/package.json web/package-lock.json* ./

@@ -6,8 +6,6 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Build output lands in the repo-root frontend/ directory — that's the path
 // backend/main.py's FRONTEND_DIR resolves to and serves as static files.
-// See CONTEXT.md ("frontend/" is generated output, not source) and
-// docs/adr/0002-node-required-for-web-ui-dev.md.
 const BACKEND_ORIGIN = "http://127.0.0.1:8002";
 
 export default defineConfig({

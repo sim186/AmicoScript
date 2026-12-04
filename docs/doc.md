@@ -291,19 +291,6 @@ device changes, so only the first diarized job pays the model load.
 
 ---
 
-## Architecture
-
-- Backend: Python + FastAPI
-- Frontend: Static HTML served by FastAPI
-- Processing: Background threads for transcription
-
-### Storage
-
-- In-memory job state
-- Temporary audio files (auto-deleted after ~1 hour)
-
----
-
 ## GPU Support
 
 ### Which device a job uses

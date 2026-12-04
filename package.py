@@ -76,7 +76,7 @@ def build():
     dist = os.path.join(root, "dist")
     build_dir = os.path.join(root, "build")
 
-    # frontend/ is Vite build output (see CONTEXT.md), not committed source, so
+    # frontend/ is Vite build output, not committed source, so
     # it does not exist until `npm --prefix web run build` (the asset build)
     # has run. Bundling a missing/stale frontend/ would still produce a
     # PyInstaller build — it would just serve a blank page — so this fails

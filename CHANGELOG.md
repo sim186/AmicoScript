@@ -159,8 +159,8 @@ A review of the repository against clean-architecture layering and clean-code
 rules on duplication, naming, function size and error handling. The finding
 was that nothing is tangled — the same concept had simply been re-implemented
 at each place it was needed instead of extracted once, and the copies had
-drifted. Two of those divergences were live defects. The full write-up, with
-what each fix cost, is in `docs/architecture-review.md`.
+drifted. Two of those divergences were live defects. The original architecture
+review is in Git history under `docs/architecture-review.md`.
 
 **Two bugs, both caused by five modules each keeping their own idea of which
 job statuses mean "still running":**

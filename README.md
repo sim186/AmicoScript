@@ -203,9 +203,7 @@ python run.py
 
 The diarization line is PyTorch and pyannote. Skip it and everything except
 speaker diarization works; from a source checkout nothing is downloaded on
-your behalf to make up the difference. The `npm` step is a one-off (or
-re-run it after pulling Web UI changes) — see `CONTEXT.md` for what it
-does.
+your behalf to make up the difference. Re-run the asset build after pulling Web UI changes.
 
 `run.py` opens a native desktop window when `pywebview` is installed, and falls
 back to a system browser tab when it is not. Override with `AMICOSCRIPT_UI`:
@@ -444,10 +442,7 @@ site. A running install serves the same thing at `http://localhost:8002/docs`.
 
 ## 🏗️ Architecture (brief)
 
-- Backend: Python + FastAPI (`backend/main.py` + modular routers in `backend/api/routes/`)
-- Frontend: Svelte 5 + TypeScript, built with Vite (`web/`, compiles into `frontend/`)
-- Processing: downloads run concurrently, model inference stays serialized; interrupted jobs are requeued on restart
-- Storage: local SQLite metadata (versioned migrations) + managed recording files, exportable as a single bundle
+The Web UI, desktop window, and TUI share a local backend. You can export the SQLite metadata and managed recordings as a library backup.
 
 ---
 
