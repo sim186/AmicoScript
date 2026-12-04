@@ -10,10 +10,12 @@ Usage: python scripts/check_wheel.py dist/amicoscript-*.whl
 """
 from __future__ import annotations
 
-import re
+import posixpath
 import sys
 import zipfile
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 PKG = "amicoscript"
 
@@ -44,20 +46,54 @@ REQUIRED = [
 ]
 
 
+class _EntryAssets(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.urls: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "script":
+            url = attributes.get("src")
+        elif tag == "link":
+            url = attributes.get("href")
+        else:
+            return
+        if url is not None and url.strip():
+            self.urls.add(url.strip())
+
+
+def entry_asset_problems(html: str, local_assets: set[str]) -> list[str]:
+    parser = _EntryAssets()
+    parser.feed(html)
+    parser.close()
+    problems = []
+    for url in sorted(parser.urls):
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            problems.append(f"index.html has an invalid asset URL: {url}")
+            continue
+        if parsed.scheme == "data":
+            continue
+        if parsed.scheme or parsed.netloc or url.startswith("//"):
+            problems.append(f"index.html references a non-local asset: {url}")
+            continue
+        path = posixpath.normpath(unquote(parsed.path).lstrip("/"))
+        if path not in local_assets:
+            problems.append(f"index.html references a missing asset: {url}")
+    return problems
+
+
 def check(wheel: Path) -> list[str]:
+    root = f"{PKG}/frontend/"
+    index = f"{root}index.html"
     with zipfile.ZipFile(wheel) as archive:
-        names = set(archive.namelist())
-        index = archive.read(f"{PKG}/frontend/index.html").decode("utf-8")
-
-    problems = [f"missing {name}" for name in REQUIRED if name not in names]
-
-    # The vendored assets are what let the UI render with no network at all, and
-    # they are the largest force-included tree — the most likely to be dropped.
-    # tests/test_frontend_assets.py guards the checkout; this guards the wheel.
-    for ref in sorted(set(re.findall(r"vendor/[A-Za-z0-9._/-]+", index))):
-        ref = ref.rstrip(".")
-        if f"{PKG}/frontend/{ref}" not in names:
-            problems.append(f"index.html references {ref}, which is not in the wheel")
+        names = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
+        problems = [f"missing {name}" for name in REQUIRED if name not in names]
+        if index in names:
+            assets = {name.removeprefix(root) for name in names if name.startswith(root)}
+            problems.extend(entry_asset_problems(archive.read(index).decode("utf-8"), assets))
 
     # A wheel built from a dirty checkout can otherwise ship stale bytecode.
     if any("__pycache__" in n or n.endswith(".pyc") for n in names):
