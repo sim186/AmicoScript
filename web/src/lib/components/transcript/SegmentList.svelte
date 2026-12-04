@@ -4,7 +4,7 @@
 
   let {
     onRenameSpeaker,
-    segments = transcriptState.filteredSegments,
+    segments,
     liveMode = false,
   }: {
     onRenameSpeaker: (name: string) => void;
@@ -12,11 +12,12 @@
     liveMode?: boolean;
   } = $props();
 
+  const rows = $derived(segments ?? transcriptState.filteredSegments);
   const showActions = $derived(!liveMode && !!transcriptState.recordingId);
 </script>
 
-<div id="segments-list" role="list" aria-label="Transcript segments" class="space-y-1.5">
-  {#each segments as segment (segment.id)}
-    <SegmentRow {segment} query={transcriptState.searchQuery} {showActions} {onRenameSpeaker} />
+<div id="segments-list" role="list" aria-label="Transcript" class="flex flex-col gap-0.5">
+  {#each rows as segment, i (segment.id)}
+    <SegmentRow {segment} query={transcriptState.searchQuery} {showActions} showSpeaker={i === 0 || rows[i - 1].speaker !== segment.speaker} {onRenameSpeaker} />
   {/each}
 </div>

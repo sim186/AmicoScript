@@ -55,7 +55,7 @@
 </script>
 
 {#if authState.enabled}
-  <div class="flex flex-col gap-3 text-xs">
+  <div class="flex flex-col gap-3 text-sm">
     <p id="auth-state-line" class="text-ink-muted">{stateLine}</p>
 
     {#if authState.passwordSet}
@@ -65,7 +65,7 @@
           id="auth-current-password"
           type="password"
           bind:value={currentPassword}
-          class="w-full rounded-lg border border-border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+          class="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
         />
       </div>
     {/if}
@@ -76,7 +76,7 @@
         id="auth-new-password"
         type="password"
         bind:value={newPassword}
-        class="w-full rounded-lg border border-border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+        class="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
       />
     </div>
 
@@ -85,7 +85,7 @@
         id="auth-save-btn"
         onclick={onSave}
         disabled={busy}
-        class="flex-1 rounded-md bg-brand px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
+        class="flex-1 rounded-md bg-brand px-2.5 py-1.5 text-sm font-medium text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
       >
         {authState.passwordSet ? "Change password" : "Set password"}
       </button>
@@ -94,7 +94,7 @@
           id="auth-remove-btn"
           onclick={onRemove}
           disabled={busy}
-          class="rounded-md border border-border px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-red-400 hover:text-red-400"
+          class="rounded-md border border-border px-2.5 py-1.5 text-sm text-ink-muted transition hover:border-danger hover:text-danger"
         >
           Remove
         </button>
@@ -102,7 +102,7 @@
     </div>
 
     {#if feedback}
-      <p id="auth-feedback" class="{tone === 'error' ? 'text-red-400' : tone === 'ok' ? 'text-good' : 'text-ink-muted'}">{feedback}</p>
+      <p id="auth-feedback" class="{tone === 'error' ? 'text-danger' : tone === 'ok' ? 'text-good' : 'text-ink-muted'}">{feedback}</p>
     {/if}
 
     {#if apiToken}
@@ -113,7 +113,7 @@
           type="text"
           readonly
           value={apiToken}
-          class="w-full rounded-lg border border-border bg-surface-alt px-2.5 py-1.5 font-mono text-[10px] text-ink-muted"
+          class="w-full rounded-lg border border-border bg-surface-alt px-2.5 py-1.5 font-mono text-[13px] text-ink-muted"
         />
       </div>
     {/if}

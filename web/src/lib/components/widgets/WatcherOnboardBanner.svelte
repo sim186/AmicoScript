@@ -34,7 +34,7 @@
     </button>
   </div>
   {#if watcherState.onboardStepsVisible && watcherState.installer}
-    <div id="watcher-onboard-steps" class="border-b border-warning/20 bg-warning/10 px-4 py-3 text-sm text-amber-400">
+    <div id="watcher-onboard-steps" class="border-b border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning">
       Setup script downloaded. <span id="watcher-onboard-hint" class="font-semibold">{watcherState.installer.hint}</span>
       It installs the helper and starts it; this bar disappears automatically once it's running.
     </div>

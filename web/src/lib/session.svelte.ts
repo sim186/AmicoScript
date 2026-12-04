@@ -1,6 +1,6 @@
 import { clientLog } from "./consoleLog.svelte";
 
-export type TabName = "transcribe" | "transcript" | "library";
+export type TabName = "transcribe" | "transcript" | "library" | "tags" | "settings";
 
 export const session = $state({
   activeTab: "transcribe" as TabName,

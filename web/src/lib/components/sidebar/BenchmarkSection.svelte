@@ -7,7 +7,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-3 text-xs">
+<div class="flex flex-col gap-3 text-sm">
   <button
     id="benchmark-run-btn"
     onclick={runBenchmark}
@@ -50,12 +50,12 @@
             <tr>
               <td class="py-1 font-medium">{r.model}</td>
               {#if r.error}
-                <td colspan="4" class="py-1 text-red-500">{r.error}</td>
+                <td colspan="4" class="py-1 text-danger">{r.error}</td>
               {:else}
                 <td class="py-1 text-ink-muted">{r.load_time_s}s</td>
                 <td class="py-1 text-ink-muted">{r.transcribe_time_s}s</td>
                 <td class="py-1 text-ink-muted">{r.elapsed_s}s</td>
-                <td class="py-1 {(r.rtf ?? 0) < 1 ? 'text-good' : 'text-amber-400'} font-medium">{r.rtf}x</td>
+                <td class="py-1 {(r.rtf ?? 0) < 1 ? 'text-good' : 'text-warning'} font-medium">{r.rtf}x</td>
               {/if}
             </tr>
           {/each}
@@ -67,7 +67,7 @@
       <button
         id="benchmark-share-btn"
         onclick={onShare}
-        class="w-full rounded-lg border border-border px-3 py-1.5 text-xs text-ink-muted transition hover:border-brand hover:text-brand"
+        class="w-full rounded-lg border border-border px-3 py-1.5 text-sm text-ink-muted transition hover:border-brand hover:text-brand"
       >
         Share results
       </button>

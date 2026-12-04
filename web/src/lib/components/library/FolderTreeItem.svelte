@@ -22,7 +22,7 @@
   }
 
   function onDelete(): void {
-    if (window.confirm("Delete folder? Recordings inside will be moved to All Recordings.")) deleteFolder(folder.id);
+    if (window.confirm(`Delete the folder "${folder.name}"? Its recordings stay in the Library, without a folder.`)) deleteFolder(folder.id);
   }
 </script>
 
@@ -31,10 +31,10 @@
     role="treeitem"
     aria-selected={isActive}
     tabindex="0"
-    title="Double-click to rename · Right-click for options"
-    class="flex cursor-pointer select-none items-center gap-1 rounded-md px-1.5 py-1 text-sm transition {isActive
-      ? 'bg-brand-muted/20 font-semibold text-brand-dark-bg'
-      : 'text-ink-muted hover:bg-surface-alt'} {dragOver ? 'bg-brand/10' : ''}"
+    title="Double-click to rename. Right-click for more."
+    class="flex h-9 cursor-pointer select-none items-center gap-1.5 rounded-lg px-2.5 text-[15px] transition {isActive
+      ? 'bg-selected font-medium text-ink'
+      : 'text-ink hover:bg-surface-alt'} {dragOver ? 'ring-2 ring-brand' : ''}"
     onclick={() => selectFolder(folder.id)}
     onkeydown={(e) => e.key === "Enter" && selectFolder(folder.id)}
     ondblclick={(e) => {
@@ -59,37 +59,40 @@
           e.stopPropagation();
           expanded = !expanded;
         }}
-        class="flex h-3 w-3 shrink-0 items-center justify-center text-ink-muted transition"
+        class="-ml-1 flex h-5 w-5 shrink-0 items-center justify-center rounded text-ink-muted transition hover:text-ink"
         style="transform: rotate({expanded ? 90 : 0}deg)"
         aria-label={expanded ? "Collapse" : "Expand"}
       >
-        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
       </button>
-    {:else}
-      <span class="w-3 shrink-0"></span>
     {/if}
-    <svg class="h-4 w-4 shrink-0 text-ink-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-    </svg>
-    {#if folder.color_code}<span class="mr-0.5 h-2.5 w-2.5 shrink-0 rounded-full" style="background:{folder.color_code}"></span>{/if}
-    <span class="flex-1 truncate">{folder.name}</span>
-    {#if typeof folder.count !== "undefined"}<span class="ml-2 text-xs text-ink-muted">({folder.count})</span>{/if}
+    <span class="min-w-0 flex-1 truncate">{folder.name}</span>
+    {#if typeof folder.count !== "undefined"}<span class="text-[13px] font-normal text-ink-muted">{folder.count}</span>{/if}
   </div>
 
   {#if menuOpen}
     <div role="presentation" class="fixed inset-0 z-40" onclick={() => (menuOpen = false)}></div>
-    <div class="relative z-50 -mt-1 ml-4 w-40 rounded-lg border border-border bg-surface py-1 text-sm shadow-lg">
+    <div class="relative z-50 mt-1 ml-4 w-44 rounded-xl border border-border bg-surface py-1 text-sm shadow-lg">
       <button
-        class="block w-full px-4 py-1.5 text-left hover:bg-surface-alt"
+        class="block w-full px-4 py-2 text-left hover:bg-surface-alt"
         onclick={() => {
           menuOpen = false;
           openEntityDialog("folder", folder);
         }}
       >
-        Rename / Color
+        Rename
       </button>
       <button
-        class="block w-full px-4 py-1.5 text-left text-red-500 hover:bg-surface-alt"
+        class="block w-full px-4 py-2 text-left hover:bg-surface-alt"
+        onclick={() => {
+          menuOpen = false;
+          openEntityDialog("folder", null, folder.id);
+        }}
+      >
+        New folder inside
+      </button>
+      <button
+        class="block w-full px-4 py-2 text-left text-danger hover:bg-surface-alt"
         onclick={() => {
           menuOpen = false;
           onDelete();
@@ -101,7 +104,7 @@
   {/if}
 
   {#if children.length && expanded}
-    <div class="space-y-0.5 pl-3.5">
+    <div class="flex flex-col gap-0.5 pl-4">
       {#each children as child (child.id)}
         <FolderTreeItem folder={child} />
       {/each}

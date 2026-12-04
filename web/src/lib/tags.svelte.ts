@@ -17,9 +17,10 @@ function showError(msg: string): void {
   tagsState.errorMessage = msg;
 }
 
-export async function fetchTags(): Promise<void> {
+/** Counts follow the open folder unless allFolders is set (the Tags page wants totals). */
+export async function fetchTags({ allFolders = false }: { allFolders?: boolean } = {}): Promise<void> {
   const params = new URLSearchParams();
-  if (libraryState.selectedFolderId) params.set("folder_id", libraryState.selectedFolderId);
+  if (libraryState.selectedFolderId && !allFolders) params.set("folder_id", libraryState.selectedFolderId);
   try {
     const res = await fetch(`/api/tags${params.toString() ? `?${params}` : ""}`);
     if (!res.ok) return;

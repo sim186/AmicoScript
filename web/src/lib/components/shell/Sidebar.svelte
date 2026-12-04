@@ -1,75 +1,174 @@
 <script lang="ts">
-  import { session, closeDrawer, viewport } from "$lib/session.svelte";
+  import { session, closeDrawer, viewport, switchTab, type TabName } from "$lib/session.svelte";
   import { versionState } from "$lib/version.svelte";
   import { toggleShortcutsOverlay, openHelpModal, fetchAndShowChangelog } from "$lib/modals.svelte";
-  import TranscribeSidebar from "../sidebar/TranscribeSidebar.svelte";
-  import TranscriptSidebar from "../sidebar/TranscriptSidebar.svelte";
-  import LibrarySidebar from "../library/LibrarySidebar.svelte";
+  import { openCommandPalette } from "$lib/commandPalette.svelte";
+  import { resetForNewTranscription } from "$lib/jobs.svelte";
+  import { libraryState, moveRecordingToFolder } from "$lib/library.svelte";
+  import { childrenOf, selectFolder } from "$lib/folders.svelte";
+  import { tagsState, filterByTag } from "$lib/tags.svelte";
+  import { transcriptState } from "$lib/transcript.svelte";
+  import { openEntityDialog } from "$lib/entityDialog.svelte";
+  import FolderTreeItem from "../library/FolderTreeItem.svelte";
+  import RunningButton from "../widgets/RunningButton.svelte";
 
-  let { hfTokenPreview, hfTokenMasked }: { hfTokenPreview: string; hfTokenMasked: boolean } = $props();
+  const isMac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+  const rootFolders = $derived(childrenOf(null));
+  const onLibrary = $derived(session.activeTab === "library");
+  const openTitle = $derived(
+    transcriptState.currentRecording?.alias || transcriptState.result?.filename || transcriptState.currentRecording?.filename || "Transcript",
+  );
+  let dragOverAll = $state(false);
+
+  function navClass(active: boolean): string {
+    return `flex h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-[15px] transition ${
+      active ? "bg-selected font-medium text-ink" : "text-ink hover:bg-surface-alt"
+    }`;
+  }
+
+  function go(tab: TabName): void {
+    switchTab(tab);
+  }
+
+  function newTranscription(): void {
+    resetForNewTranscription();
+    switchTab("transcribe");
+  }
+
+  function showAll(): void {
+    libraryState.selectedTagId = null;
+    selectFolder(null);
+  }
+
+  function pickTag(id: string): void {
+    filterByTag(id);
+    if (session.activeTab !== "library") switchTab("library");
+  }
+
+  function onDropAll(e: DragEvent): void {
+    e.preventDefault();
+    dragOverAll = false;
+    const recId = e.dataTransfer?.getData("text/plain");
+    if (recId) moveRecordingToFolder(recId, "");
+  }
 </script>
 
 {#if viewport.mobile && session.drawerOpen}
-  <div
-    id="sidebar-backdrop"
-    role="presentation"
-    class="active fixed inset-0 z-40 bg-canvas/40"
-    onclick={closeDrawer}
-  ></div>
+  <div id="sidebar-backdrop" role="presentation" class="fixed inset-0 z-40 bg-ink/30" onclick={closeDrawer}></div>
 {/if}
 
-<aside
+<nav
   id="sidebar"
-  class="flex h-full w-72 shrink-0 flex-col overflow-hidden border-r border-border bg-surface transition-transform md:relative md:translate-x-0 {session.drawerOpen
-    ? 'translate-x-0'
-    : '-translate-x-full md:hidden'} {viewport.mobile ? 'fixed inset-y-0 left-0 z-50' : ''}"
+  aria-label="Main"
+  class="flex h-full w-64 shrink-0 flex-col gap-6 overflow-y-auto [&>*]:shrink-0 border-r border-border bg-canvas px-4 py-6 {session.drawerOpen
+    ? ''
+    : 'hidden'} {viewport.mobile ? 'fixed inset-y-0 left-0 z-50 shadow-xl' : ''}"
 >
-  <div class="border-b border-border px-5 py-5">
-    <div class="mb-1 flex items-center gap-2">
-      <img src="/logo.svg" alt="AmicoScript Logo" class="h-6 w-6" />
-      <h1 class="text-lg font-bold tracking-tight text-ink">AmicoScript</h1>
-    </div>
-    <p class="mt-0.5 text-xs text-ink-muted">Local audio transcription</p>
+  <div class="flex items-center gap-2.5 px-2">
+    <img src="/logo.svg" alt="" class="h-6 w-6" />
+    <span class="text-[17px] font-bold tracking-tight">AmicoScript</span>
   </div>
 
-  <div class="flex-1 overflow-y-auto">
-    {#if session.activeTab === "transcribe"}
-      <TranscribeSidebar {hfTokenPreview} {hfTokenMasked} />
-    {:else if session.activeTab === "transcript"}
-      <TranscriptSidebar />
+  <button
+    type="button"
+    id="new-transcription-btn"
+    onclick={newTranscription}
+    class="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-medium text-white transition hover:bg-ink/90"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    New transcription
+  </button>
+
+  <div class="flex flex-col gap-0.5">
+    <button type="button" id="rail-btn-transcribe" class={navClass(session.activeTab === "transcribe")} aria-current={session.activeTab === "transcribe" ? "page" : undefined} onclick={() => go("transcribe")}>
+      Transcribe
+    </button>
+    {#if session.transcriptEnabled}
+      <button type="button" id="rail-btn-transcript" class={navClass(session.activeTab === "transcript")} aria-current={session.activeTab === "transcript" ? "page" : undefined} onclick={() => go("transcript")}>
+        <span class="min-w-0 truncate">{openTitle}</span>
+      </button>
+    {/if}
+    <button
+      type="button"
+      id="rail-btn-library"
+      class="{navClass(onLibrary && !libraryState.selectedFolderId && !libraryState.selectedTagId)} {dragOverAll ? 'ring-2 ring-brand' : ''}"
+      aria-current={onLibrary ? "page" : undefined}
+      onclick={showAll}
+      ondragover={(e) => {
+        e.preventDefault();
+        dragOverAll = true;
+      }}
+      ondragleave={() => (dragOverAll = false)}
+      ondrop={onDropAll}
+    >
+      Library
+    </button>
+  </div>
+
+  <div class="flex flex-col gap-0.5">
+    <div class="mb-1 flex items-center justify-between px-2.5">
+      <span class="text-[13px] text-ink-muted">Folders</span>
+      <button
+        type="button"
+        aria-label="New folder"
+        title="New folder"
+        onclick={() => openEntityDialog("folder", null, libraryState.selectedFolderId)}
+        class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-alt hover:text-ink"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </div>
+    {#if rootFolders.length}
+      <div role="tree" aria-label="Folders" class="flex flex-col gap-0.5">
+        {#each rootFolders as folder (folder.id)}
+          <FolderTreeItem {folder} />
+        {/each}
+      </div>
     {:else}
-      <LibrarySidebar />
+      <p class="px-2.5 text-[13px] leading-snug text-ink-muted">Group recordings by project. Use + to add a folder.</p>
     {/if}
   </div>
 
-  <div class="space-y-2 border-t border-border px-4 py-3 text-xs">
-    <div class="flex items-center justify-between">
-      <span class="text-ink-muted">v<span id="app-version" class="font-medium text-ink-muted">{versionState.version || "—"}</span></span>
-      <a id="github-link" href={versionState.githubUrl} target="_blank" rel="noopener" class="flex items-center gap-1 text-ink-muted transition hover:text-ink">
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
-          <path
-            d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"
-          />
-        </svg>
-        GitHub
-      </a>
+  <div class="flex flex-col gap-0.5">
+    <div class="mb-1 flex items-center justify-between px-2.5">
+      <span class="text-[13px] text-ink-muted">Tags</span>
+      <button type="button" onclick={() => go("tags")} class="h-7 rounded-md px-1.5 text-[13px] text-brand transition hover:bg-surface-alt">Manage</button>
     </div>
-    <div class="flex items-center justify-between">
-      <button id="shortcuts-view-btn" type="button" onclick={() => toggleShortcutsOverlay(true)} class="border-0 bg-transparent p-0 text-ink-muted transition hover:text-brand">
-        Shortcuts
+    {#each tagsState.tags as tag (tag.id)}
+      {@const active = onLibrary && libraryState.selectedTagId === tag.id}
+      <button type="button" aria-pressed={active} onclick={() => pickTag(tag.id)} class="{navClass(active)} h-9">
+        <span class="flex min-w-0 items-center gap-2"><span aria-hidden="true" class="text-ink-muted">#</span><span class="truncate">{tag.name}</span></span>
+        {#if typeof tag.count !== "undefined"}<span class="text-[13px] font-normal text-ink-muted">{tag.count}</span>{/if}
       </button>
-      <span class="text-ink">·</span>
-      <button id="changelog-view-btn" type="button" onclick={() => fetchAndShowChangelog()} class="border-0 bg-transparent p-0 text-ink-muted transition hover:text-ink">
-        Changelog
+    {:else}
+      <p class="px-2.5 text-[13px] leading-snug text-ink-muted">No tags yet.</p>
+    {/each}
+  </div>
+
+  <div class="flex-1"></div>
+
+  <div class="flex flex-col gap-3">
+    <RunningButton />
+    <p class="flex gap-2 px-2.5 text-[13px] leading-snug text-ink-muted">
+      <svg class="mt-px h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      Audio and transcripts stay on this computer.
+    </p>
+    <div class="flex flex-col gap-0.5">
+      <button type="button" onclick={() => openCommandPalette()} class="{navClass(false)} h-9">
+        Search
+        <kbd class="font-sans text-[12px] text-ink-muted">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
-      <span class="text-ink">·</span>
-      <button id="help-view-btn" type="button" onclick={openHelpModal} class="border-0 bg-transparent p-0 text-ink-muted transition hover:text-ink">
-        Help
+      <button type="button" id="rail-btn-settings" class="{navClass(session.activeTab === 'settings')} h-9" aria-current={session.activeTab === "settings" ? "page" : undefined} onclick={() => go("settings")}>
+        Settings
       </button>
-      <span class="text-ink">·</span>
-      <a href="https://github.com/sim186/AmicoScript/issues/new/choose" target="_blank" rel="noopener" class="text-ink-muted transition hover:text-brand">
-        Feedback
-      </a>
+    </div>
+    <div class="flex flex-wrap gap-x-3 gap-y-1 px-2.5 text-[12px] text-ink-muted">
+      <span id="app-version">v{versionState.version || "—"}</span>
+      <button id="help-view-btn" type="button" onclick={openHelpModal} class="hover:text-ink">Help</button>
+      <button id="changelog-view-btn" type="button" onclick={() => fetchAndShowChangelog()} class="hover:text-ink">What's new</button>
+      <button id="shortcuts-view-btn" type="button" onclick={() => toggleShortcutsOverlay(true)} class="hover:text-ink">Shortcuts</button>
+      <a id="github-link" href={versionState.githubUrl} target="_blank" rel="noopener" class="hover:text-ink">GitHub</a>
+      <a href="https://github.com/sim186/AmicoScript/issues/new/choose" target="_blank" rel="noopener" class="hover:text-ink">Feedback</a>
     </div>
   </div>
-</aside>
+</nav>

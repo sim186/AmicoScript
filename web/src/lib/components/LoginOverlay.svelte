@@ -35,7 +35,7 @@
             class="w-full rounded-lg border border-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
           />
           {#if error}
-            <p class="text-xs text-red-400">{error}</p>
+            <p class="text-xs text-danger">{error}</p>
           {/if}
           <button
             type="submit"

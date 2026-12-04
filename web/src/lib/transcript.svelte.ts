@@ -22,8 +22,8 @@ export interface TranscriptResult {
   filename?: string;
 }
 
-export const SPEAKER_COLORS = ["#6c63ff", "#f59e0b", "#10b981", "#f472b6", "#60a5fa", "#fb7185", "#a78bfa", "#fbbf24"];
-export const SPEAKER_TEXT_COLORS = ["#6c63ff", "#d97706", "#059669", "#db2777", "#2563eb", "#e11d48", "#7c3aed", "#d97706"];
+export const SPEAKER_COLORS = ["#2e49c9", "#d19a3a", "#1f7a6e", "#8e5ba8", "#c2563f", "#5b8fd6", "#6f7d2c", "#b0507a"];
+export const SPEAKER_TEXT_COLORS = ["#2e49c9", "#8a5a0e", "#1a6a5f", "#7a4796", "#a8432e", "#2f64ad", "#566120", "#9a3d66"];
 
 export const transcriptState = $state({
   recordingId: null as string | null,
@@ -53,7 +53,9 @@ export function speakerTextColor(speaker: string | null | undefined): string {
 
 export function fmtDur(seconds: number): string {
   const t = Math.floor(seconds || 0);
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const ss = String(t % 60).padStart(2, "0");
+  if (t >= 3600) return `${Math.floor(t / 3600)}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${ss}`;
+  return `${Math.floor(t / 60)}:${ss}`;
 }
 
 function showError(msg: string): void {

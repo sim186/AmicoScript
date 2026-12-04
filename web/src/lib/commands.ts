@@ -65,6 +65,21 @@ const COMMANDS: Command[] = [
     run: () => switchTab("library"),
   },
   {
+    id: "go-tags",
+    title: "Go to Tags",
+    hint: "Rename or delete tags",
+    section: NAVIGATE,
+    keywords: "labels manage",
+    run: () => switchTab("tags"),
+  },
+  {
+    id: "go-settings",
+    title: "Go to Settings",
+    section: NAVIGATE,
+    keywords: "preferences options",
+    run: () => switchTab("settings"),
+  },
+  {
     id: "choose-files",
     title: "Choose files to transcribe",
     hint: "Opens the file picker",
@@ -77,8 +92,8 @@ const COMMANDS: Command[] = [
   },
   {
     id: "record-meeting",
-    title: "Record a meeting",
-    hint: "Capture what is playing on this machine",
+    title: "Record calls automatically",
+    hint: "Set up the call recorder",
     section: ACTIONS,
     keywords: "capture microphone system audio call zoom meet",
     run: () => {
@@ -89,7 +104,7 @@ const COMMANDS: Command[] = [
   {
     id: "open-settings",
     title: "Open Settings",
-    hint: "Cloud Power, AI/LLM, Security, Backup and more",
+    hint: "Models, speakers, calls, AI, password and backup",
     section: ACTIONS,
     keywords: "preferences config options gear",
     run: () => openSettingsModal(),
@@ -104,14 +119,14 @@ const COMMANDS: Command[] = [
   },
   {
     id: "toggle-queue",
-    title: "Toggle the job queue",
+    title: "Show what's running",
     section: VIEW,
     keywords: "jobs running progress batch",
     run: () => toggleQueuePanel(),
   },
   {
     id: "toggle-console",
-    title: "Toggle the console",
+    title: "Show or hide logs",
     hint: "Logs from the running job",
     section: VIEW,
     keywords: "logs output debug terminal",
@@ -121,7 +136,7 @@ const COMMANDS: Command[] = [
   },
   {
     id: "toggle-sidebar",
-    title: "Toggle the sidebar",
+    title: "Show or hide the menu",
     section: VIEW,
     keywords: "drawer panel hide show",
     run: () => toggleDrawer(),

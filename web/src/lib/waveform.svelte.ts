@@ -22,13 +22,13 @@ export function createWaveform(container: HTMLElement, audioUrl: string): void {
 
   ws = WaveSurfer.create({
     container,
-    waveColor: "#c4b5fd",
-    progressColor: "#6c63ff",
-    height: 80,
+    waveColor: "#aebbee",
+    progressColor: "#2e49c9",
+    height: 56,
     barWidth: 2,
     barGap: 1,
     barRadius: 2,
-    cursorColor: "#6c63ff",
+    cursorColor: "#1c2629",
     cursorWidth: 2,
     normalize: true,
   });

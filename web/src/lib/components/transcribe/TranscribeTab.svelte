@@ -3,41 +3,46 @@
   import DropZone from "./DropZone.svelte";
   import BatchPanel from "./BatchPanel.svelte";
   import ActiveJobBar from "./ActiveJobBar.svelte";
+  import TranscribeOptions from "./TranscribeOptions.svelte";
 
-  const startLabel = $derived(
-    jobState.batchMode
-      ? `Transcribe ${jobState.batchQueue.length} file${jobState.batchQueue.length !== 1 ? "s" : ""}`
-      : "Start transcription",
-  );
-  const startDisabled = $derived(
-    jobState.batchMode
-      ? jobState.batchQueue.filter((i) => i.status === "pending").length === 0
-      : !jobState.selectedFile,
-  );
+  const pendingCount = $derived(jobState.batchQueue.filter((i) => i.status === "pending").length);
+  const startLabel = $derived(jobState.batchMode ? `Transcribe ${pendingCount} file${pendingCount !== 1 ? "s" : ""}` : "Transcribe");
+  const startDisabled = $derived(jobState.batchMode ? pendingCount === 0 : !jobState.selectedFile);
 </script>
 
-<div id="tab-transcribe" class="flex flex-1 flex-col overflow-y-auto px-4 py-4 md:px-8 md:py-8" role="tabpanel">
-  <ActiveJobBar />
+<div id="tab-transcribe" class="flex-1 overflow-y-auto" role="tabpanel">
+  <div class="mx-auto flex max-w-[760px] flex-col gap-8 px-5 pt-12 pb-16 md:px-10">
+    <h1 class="text-[32px] leading-tight font-bold tracking-tight">What should we transcribe?</h1>
 
-  {#if jobState.errorMessage}
-    <div id="error-msg" class="mb-4 flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
-      <span>{jobState.errorMessage}</span>
-      <button onclick={hideError} class="text-red-400 hover:text-red-300" aria-label="Dismiss">✕</button>
-    </div>
-  {/if}
+    <ActiveJobBar />
 
-  <DropZone />
+    {#if jobState.errorMessage}
+      <div id="error-msg" role="alert" class="flex items-start justify-between gap-3 rounded-xl bg-danger-muted px-4 py-3 text-[15px] text-danger">
+        <span>{jobState.errorMessage}</span>
+        <button type="button" onclick={hideError} class="shrink-0 text-sm underline">Dismiss</button>
+      </div>
+    {/if}
 
-  {#if !jobState.processing || jobState.batchMode}
-    <button
-      id="start-btn"
-      disabled={startDisabled}
-      onclick={() => startTranscription()}
-      class="mt-3 w-full rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      {startLabel}
-    </button>
-  {/if}
+    <DropZone />
+    <TranscribeOptions />
 
-  <BatchPanel />
+    {#if !jobState.processing || jobState.batchMode}
+      <div>
+        <button
+          id="start-btn"
+          type="button"
+          disabled={startDisabled}
+          onclick={() => startTranscription()}
+          class="h-12 rounded-xl bg-brand px-6 text-base font-medium text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-border-strong disabled:text-ink-muted"
+        >
+          {startLabel}
+        </button>
+        {#if startDisabled && !jobState.batchMode}
+          <p class="mt-2 text-sm text-ink-muted">Add a file or a link first.</p>
+        {/if}
+      </div>
+    {/if}
+
+    <BatchPanel />
+  </div>
 </div>

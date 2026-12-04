@@ -12,7 +12,7 @@
   }
 </script>
 
-<div class="flex flex-col gap-3 text-xs">
+<div class="flex flex-col gap-3 text-sm">
   <label class="flex items-center gap-2 text-ink-muted">
     <input id="backup-include-audio" type="checkbox" bind:checked={includeAudio} class="rounded border-border text-brand focus:ring-brand" />
     Include audio files
@@ -21,7 +21,7 @@
     id="backup-export-btn"
     onclick={() => exportLibrary(includeAudio)}
     disabled={backupState.exporting}
-    class="w-full rounded-md bg-brand px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
+    class="w-full rounded-md bg-brand px-2.5 py-1.5 text-sm font-medium text-white transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60"
   >
     {backupState.exporting ? "Preparing…" : "Export backup"}
   </button>
@@ -36,14 +36,14 @@
       id="backup-import-btn"
       onclick={() => importInput?.click()}
       disabled={backupState.importing}
-      class="w-full rounded-md border border-border px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-60"
+      class="w-full rounded-md border border-border px-2.5 py-1.5 text-sm text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-60"
     >
       {backupState.importing ? "Importing…" : "Import backup"}
     </button>
   </div>
 
   {#if backupState.feedback}
-    <p id="backup-feedback" class="{backupState.tone === 'error' ? 'text-red-400' : backupState.tone === 'ok' ? 'text-good' : 'text-ink-muted'}">
+    <p id="backup-feedback" class="{backupState.tone === 'error' ? 'text-danger' : backupState.tone === 'ok' ? 'text-good' : 'text-ink-muted'}">
       {backupState.feedback}
     </p>
   {/if}

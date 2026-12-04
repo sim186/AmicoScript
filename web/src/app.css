@@ -1,27 +1,32 @@
 @import "tailwindcss";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+@import "@fontsource/atkinson-hyperlegible-next/400.css";
+@import "@fontsource/atkinson-hyperlegible-next/500.css";
+@import "@fontsource/atkinson-hyperlegible-next/700.css";
+@import "@fontsource/literata/400.css";
+@import "@fontsource/literata/500.css";
 @import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
 
-/* Single dark theme (Command Center). No dark: variant/toggle in scope -
-   don't half-build one; ship a light theme as a separate deliberate effort. */
+/* Tidy theme: pale stone ground, one cobalt accent, a reading serif for
+   transcript text. Fonts are bundled so the app never calls out for them. */
 @theme {
-  --color-brand: #6c63ff;
-  --color-brand-hover: #7d75ff;
-  --color-brand-muted: #ede9ff;
-  --color-brand-dark-bg: #8f86ff;
-  --color-canvas: #0d0e14;
-  --color-surface: #15161f;
-  --color-surface-alt: #1b1c28;
-  --color-border: #262838;
-  --color-ink: #e8e8ef;
-  --color-ink-muted: #8b8ca0;
-  --color-good: #3ac48c;
-  --color-warning: #e0a542;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --color-brand: #2e49c9;
+  --color-brand-hover: #1f338f;
+  --color-brand-muted: #e4e8fa;
+  --color-brand-dark-bg: #2e49c9;
+  --color-canvas: #f2f3ef;
+  --color-surface: #ffffff;
+  --color-surface-alt: #e9ece6;
+  --color-selected: #e3e7e0;
+  --color-border: #d8dcd5;
+  --color-border-strong: #c9cfc7;
+  --color-ink: #1c2629;
+  --color-ink-muted: #55625f;
+  --color-good: #1f7a4e;
+  --color-warning: #8a5a0e;
+  --color-danger: #a8322a;
+  --color-danger-muted: #fbedeb;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-serif: "Literata", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
@@ -33,33 +38,85 @@ body,
 
 body {
   font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 mark {
-  background: #fef08a;
-  color: #1f2430;
+  background: #f6e3a6;
+  color: var(--color-ink);
   border-radius: 2px;
   padding: 0 1px;
 }
 
 .model-card.selected {
   border-color: var(--color-brand);
-  background: rgba(108, 99, 255, 0.15);
+  background: var(--color-brand-muted);
 }
 
 .palette-badge {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-brand-dark-bg);
-  background: rgba(108, 99, 255, 0.15);
-  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-brand);
+  background: var(--color-brand-muted);
+  border-radius: 6px;
   padding: 2px 7px;
 }
 
 .palette-dur {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-ink-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Inline select used inside the "Listen for … use the … model" sentence. */
+.sentence-select {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px solid var(--color-brand);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+  padding: 0 2px 1px;
+  cursor: pointer;
+  text-align: center;
+}
+@supports (field-sizing: content) {
+  .sentence-select {
+    field-sizing: content;
+    width: auto !important;
+  }
+}
+
+.prose-ai p {
+  margin: 0 0 0.75em;
+}
+.prose-ai ul,
+.prose-ai ol {
+  margin: 0 0 0.75em;
+  padding-left: 1.25em;
+}
+.prose-ai ul {
+  list-style: disc;
+}
+.prose-ai ol {
+  list-style: decimal;
+}
+.prose-ai h1,
+.prose-ai h2,
+.prose-ai h3 {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 1em 0 0.4em;
+}
+.prose-ai > :last-child {
+  margin-bottom: 0;
 }

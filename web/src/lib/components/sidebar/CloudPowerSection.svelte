@@ -6,12 +6,12 @@
 <div class="flex flex-col gap-3">
   <div class="flex items-center gap-2">
     <Toggle id="cloud-power-toggle" checked={transcribeOptions.cloudPower} onchange={setCloudPower} label="Enable Cloud Power" />
-    <span class="text-sm text-ink">Cloud Power (Colab GPU)</span>
+    <span class="text-[15px] text-ink">Use Cloud Power</span>
   </div>
 
   {#if transcribeOptions.cloudPower}
     <div id="cloud-power-section">
-      <label for="colab-url-input" class="mb-1 block text-xs text-ink-muted">ngrok URL from colab_bridge.ipynb</label>
+      <label for="colab-url-input" class="mb-1 block text-sm text-ink-muted">ngrok URL from colab_bridge.ipynb</label>
       <input
         id="colab-url-input"
         type="text"

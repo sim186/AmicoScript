@@ -9,6 +9,29 @@ export const MODELS = [
   { id: "large-v3", name: "Large v3", params: "~1.5B", note: "Best accuracy+" },
 ] as const;
 
+export const LANGUAGES: [string, string][] = [
+  ["", "any language"],
+  ["en", "English"],
+  ["it", "Italian"],
+  ["es", "Spanish"],
+  ["fr", "French"],
+  ["de", "German"],
+  ["pt", "Portuguese"],
+  ["nl", "Dutch"],
+  ["pl", "Polish"],
+  ["ru", "Russian"],
+  ["ja", "Japanese"],
+  ["zh", "Chinese"],
+  ["ko", "Korean"],
+  ["ar", "Arabic"],
+  ["tr", "Turkish"],
+  ["sv", "Swedish"],
+  ["da", "Danish"],
+  ["fi", "Finnish"],
+  ["no", "Norwegian"],
+  ["uk", "Ukrainian"],
+];
+
 export const transcribeOptions = $state({
   selectedModel: "small",
   selectedLanguage: "",

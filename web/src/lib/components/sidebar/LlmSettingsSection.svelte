@@ -68,14 +68,14 @@
   }
 </script>
 
-<div class="flex flex-col gap-3 text-xs">
+<div class="flex flex-col gap-3 text-sm">
   <div>
-    <label for="llm-provider-select" class="mb-1 block font-semibold uppercase tracking-wide text-ink-muted">Provider</label>
+    <label for="llm-provider-select" class="mb-1 block font-medium text-ink">Provider</label>
     <select
       id="llm-provider-select"
       value={llmSettings.provider}
       onchange={onProviderChange}
-      class="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+      class="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
     >
       {#each llmCatalog.providers as p}
         <option value={p.id}>{p.label}</option>
@@ -94,12 +94,12 @@
       id="llm-detect-btn"
       onclick={onDetect}
       disabled={detecting}
-      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-brand hover:text-brand"
+      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm text-ink-muted transition hover:border-brand hover:text-brand"
     >
       {detecting ? "Scanning…" : "Auto-detect a running server"}
     </button>
     {#if detectStatus}
-      <p id="llm-detect-status" class="mt-1 {detectTone === 'error' ? 'text-red-400' : detectTone === 'ok' ? 'text-good' : 'text-ink-muted'}">
+      <p id="llm-detect-status" class="mt-1 {detectTone === 'error' ? 'text-danger' : detectTone === 'ok' ? 'text-good' : 'text-ink-muted'}">
         {detectStatus}
       </p>
     {/if}
@@ -108,12 +108,12 @@
         {#each detectResults as server}
           <div class="flex items-center justify-between gap-2 rounded-lg border border-border p-1.5">
             <div class="min-w-0">
-              <p class="truncate text-xs font-semibold text-ink">{server.label}</p>
-              <p class="truncate text-[10px] text-ink-muted">
+              <p class="truncate text-sm font-semibold text-ink">{server.label}</p>
+              <p class="truncate text-[13px] text-ink-muted">
                 {server.base_url} · {server.needs_api_key ? "needs an API key" : `${server.model_count || 0} model(s)`}
               </p>
             </div>
-            <button onclick={() => onUseServer(server)} class="shrink-0 rounded-md bg-brand px-2 py-1 text-[10px] text-white transition hover:bg-brand-hover">
+            <button onclick={() => onUseServer(server)} class="shrink-0 rounded-md bg-brand px-2 py-1 text-[13px] text-white transition hover:bg-brand-hover">
               Use
             </button>
           </div>
@@ -130,7 +130,7 @@
       placeholder={provider?.base_url || "https://your-server.example.com"}
       bind:value={llmSettings.baseUrl}
       oninput={debouncedSave}
-      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
     />
     {#if llmSettings.urlNote}
       <p id="llm-url-note" class="mt-1 text-ink-muted">{llmSettings.urlNote}</p>
@@ -145,7 +145,7 @@
         type="text"
         bind:value={llmSettings.modelName}
         oninput={debouncedSave}
-        class="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+        class="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
       />
       <button
         id="llm-browse-models-btn"
@@ -167,7 +167,7 @@
           <div id="llm-installed-section">
             <div id="llm-installed-list">
               {#each modelsBrowser.installed as m}
-                <div class="flex items-center px-3 py-1.5 text-xs hover:bg-surface-alt">
+                <div class="flex items-center px-3 py-1.5 text-sm hover:bg-surface-alt">
                   <button onclick={() => selectLlmModel(m.id)} class="flex-1 truncate text-left font-medium text-ink transition hover:text-brand">
                     {m.id}
                   </button>
@@ -179,12 +179,12 @@
         {/if}
         <div id="llm-popular-list">
           {#each popularModels() as m}
-            <div class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs hover:bg-surface-alt">
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm hover:bg-surface-alt">
               <button onclick={() => selectLlmModel(m.id)} class="flex-1 truncate text-left text-ink transition hover:text-brand">{m.label}</button>
               <button
                 onclick={() => pullLlmModel(m.id)}
                 disabled={modelsBrowser.pulling[m.id] === "pulling"}
-                class="shrink-0 rounded border border-border px-2 py-0.5 text-[10px] text-ink-muted transition hover:border-brand hover:text-brand"
+                class="shrink-0 rounded border border-border px-2 py-0.5 text-[13px] text-ink-muted transition hover:border-brand hover:text-brand"
               >
                 {modelsBrowser.pulling[m.id] === "pulling" ? "…" : modelsBrowser.pulling[m.id] === "ok" ? "✓" : modelsBrowser.pulling[m.id] === "error" ? "✗" : "Pull"}
               </button>
@@ -209,7 +209,7 @@
           }
         }}
         oninput={debouncedSave}
-        class="w-full rounded-lg border border-border px-2.5 py-1.5 pr-8 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+        class="w-full rounded-lg border border-border px-2.5 py-1.5 pr-8 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
       />
       <button
         id="llm-key-eye"
@@ -242,7 +242,7 @@
       type="number"
       bind:value={llmSettings.contextTokens}
       oninput={debouncedSave}
-      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand"
+      class="w-full rounded-lg border border-border px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
     />
   </div>
 
@@ -256,7 +256,7 @@
     </button>
   </div>
   {#if llmSettings.testStatus}
-    <p id="llm-test-status" class="{llmSettings.testTone === 'ok' ? 'text-good' : llmSettings.testTone === 'error' ? 'text-red-500' : 'text-ink-muted'}">
+    <p id="llm-test-status" class="{llmSettings.testTone === 'ok' ? 'text-good' : llmSettings.testTone === 'error' ? 'text-danger' : 'text-ink-muted'}">
       {llmSettings.testStatus}
     </p>
   {/if}

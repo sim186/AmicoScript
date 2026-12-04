@@ -11,7 +11,27 @@ export interface AiMessage {
   spinner?: string;
 }
 
+export interface SavedAnalysis {
+  id: string;
+  analysis_type: string;
+  result_text: string;
+  target_language?: string | null;
+  model_name?: string | null;
+  status: string;
+  created_at: number;
+  auto_generated?: boolean;
+}
+
+export const ANALYSIS_LABELS: Record<string, string> = {
+  summary: "Summary",
+  action_items: "Action items",
+  translate: "Translation",
+  custom: "Answer",
+};
+
 export const aiHubState = $state({
+  saved: [] as SavedAnalysis[],
+  savedFor: null as string | null,
   open: false,
   analyzeType: "summary" as AnalysisType,
   targetLanguage: "",
@@ -28,7 +48,10 @@ function escHtml(s: string): string {
 
 export function toggleHub(): void {
   aiHubState.open = !aiHubState.open;
-  if (aiHubState.open) clientLog("AI Assistant opened");
+  if (aiHubState.open) {
+    clientLog("AI Assistant opened");
+    if (transcriptState.recordingId) loadPastCount(transcriptState.recordingId);
+  }
 }
 
 export function closeHub(): void {
@@ -63,7 +86,12 @@ export async function runAnalysis(): Promise<void> {
     return;
   }
   const type = aiHubState.analyzeType;
-  const label = type === "custom" ? aiHubState.customPrompt.trim() || "Custom analysis" : type.replace("_", " ");
+  const label =
+    type === "custom"
+      ? aiHubState.customPrompt.trim() || "Question"
+      : type === "translate"
+        ? `Translate into ${aiHubState.targetLanguage.trim() || "English"}`
+        : ANALYSIS_LABELS[type] || type;
   addMessage("user", escHtml(label));
 
   const msgId = addMessage("assistant", "", undefined, "Analyzing…");
@@ -87,7 +115,7 @@ export async function runAnalysis(): Promise<void> {
     const { job_id } = await res.json();
     connectAnalysisSSE(job_id, msgId, recId);
   } catch (err) {
-    updateMessage(msgId, `<span class="text-red-500">Error: ${escHtml((err as Error).message)}</span>`);
+    updateMessage(msgId, `<span class="text-danger">Error: ${escHtml((err as Error).message)}</span>`);
   }
 }
 
@@ -117,7 +145,7 @@ function connectAnalysisSSE(jobId: string, msgId: string, recId: string): void {
       es?.close();
       es = null;
       aiHubState.jobId = null;
-      updateMessage(msgId, `<span class="text-red-500">Error: ${escHtml(data.message || "unknown")}</span>`);
+      updateMessage(msgId, `<span class="text-danger">Error: ${escHtml(data.message || "unknown")}</span>`);
     } else if (data.status === "cancelled") {
       es?.close();
       es = null;
@@ -144,13 +172,20 @@ export function stopAnalysis(): void {
   }
 }
 
-async function loadPastCount(recordingId: string): Promise<void> {
+/** Loads the results already saved for this recording (summaries etc.). */
+export async function loadPastCount(recordingId: string): Promise<void> {
   try {
     const res = await fetch(`/api/recordings/${recordingId}/analyses`);
     if (!res.ok) return;
-    const analyses = await res.json();
+    const analyses: SavedAnalysis[] = await res.json();
     aiHubState.pastCount = analyses.length;
+    aiHubState.saved = analyses.filter((a) => a.status === "done" || a.result_text);
+    aiHubState.savedFor = recordingId;
   } catch {
     /* ignore */
   }
+}
+
+export function renderMarkdown(text: string): string {
+  return marked.parse(escHtml(text)) as string;
 }

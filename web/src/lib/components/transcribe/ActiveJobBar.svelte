@@ -1,36 +1,25 @@
 <script lang="ts">
-  import { jobState, cancelJob, loadResult } from "$lib/jobs.svelte";
+  import { jobState, cancelJob } from "$lib/jobs.svelte";
+  import { switchTab } from "$lib/session.svelte";
 
   const pct = $derived(Math.max(0, Math.min(100, Math.round(jobState.jobProgress * 100))));
 </script>
 
 {#if jobState.processing && !jobState.batchMode}
-  <div id="active-job-bar" class="mb-4 flex items-center gap-3 rounded-xl border border-brand/30 bg-brand-muted/10 px-4 py-3" aria-live="polite">
-    <svg class="h-4 w-4 shrink-0 animate-spin text-brand" fill="none" viewBox="0 0 24 24">
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-    </svg>
-    <div class="min-w-0 flex-1">
-      <p id="proc-filename" class="truncate text-sm font-medium text-ink">{jobState.filename}</p>
-      <div id="progress-bar-wrap" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-border">
-        <div id="progress-bar" class="h-1.5 rounded-full bg-brand transition-all duration-300" style="width:{pct}%"></div>
+  <div id="active-job-bar" class="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface px-5 py-4" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex min-w-0 flex-col gap-0.5">
+        <span class="text-[13px] text-ink-muted">Transcribing</span>
+        <p id="proc-filename" class="truncate text-[15px] font-medium">{jobState.filename}</p>
       </div>
-      <p id="proc-message" class="mt-1 text-xs text-ink-muted">{jobState.jobMessage || "Processing…"} <span id="proc-percent">{pct}%</span></p>
+      <div class="flex shrink-0 gap-1">
+        <button type="button" onclick={() => switchTab("transcript")} class="h-9 rounded-lg px-3 text-sm text-brand transition hover:bg-brand-muted">Watch it live</button>
+        <button id="cancel-btn" type="button" onclick={cancelJob} class="h-9 rounded-lg px-3 text-sm text-ink-muted transition hover:bg-surface-alt hover:text-danger">Cancel</button>
+      </div>
     </div>
-    <button
-      id="cancel-btn"
-      onclick={cancelJob}
-      class="shrink-0 rounded-md border border-border px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-red-400 hover:text-red-400"
-    >
-      Cancel
-    </button>
-    {#if jobState.jobStatus && jobState.jobId}
-      <button
-        onclick={() => jobState.jobId && loadResult(jobState.jobId, jobState.recordingId)}
-        class="shrink-0 text-xs text-brand hover:underline focus:outline-none"
-      >
-        View
-      </button>
-    {/if}
+    <div id="progress-bar-wrap" role="progressbar" aria-label="Transcription progress" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100" class="h-1.5 w-full overflow-hidden rounded-full bg-selected">
+      <div id="progress-bar" class="h-full rounded-full bg-brand transition-all duration-300" style="width:{pct}%"></div>
+    </div>
+    <p id="proc-message" class="text-[13px] text-ink-muted">{jobState.jobMessage || "Starting"}, <span id="proc-percent">{pct}%</span></p>
   </div>
 {/if}

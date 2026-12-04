@@ -44,13 +44,13 @@
       onchange={setDiarize}
       label="Enable speaker diarization"
     />
-    <span class="text-sm text-ink">Speaker diarization</span>
+    <span class="text-[15px] text-ink">Tell speakers apart by default</span>
   </div>
 
   {#if transcribeOptions.diarize}
     <div id="hf-section" class="flex flex-col gap-3">
       <div>
-        <label for="hf-token-input" class="mb-1 block text-xs text-ink-muted">HuggingFace Token</label>
+        <label for="hf-token-input" class="mb-1 block text-sm text-ink-muted">HuggingFace Token</label>
         <div class="relative">
           <input
             bind:this={hfInputEl}
@@ -72,19 +72,19 @@
             {showToken ? "🙈" : "👁"}
           </button>
         </div>
-        <p id="hf-saved-indicator" class="mt-1 text-[10px] text-good" class:hidden={!saved}>Saved</p>
-        <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" class="text-[10px] text-brand hover:underline">
+        <p id="hf-saved-indicator" class="mt-1 text-[13px] text-good" class:hidden={!saved}>Saved</p>
+        <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" class="text-[13px] text-brand hover:underline">
           Get token ↗
         </a>
         ·
-        <a href="https://huggingface.co/pyannote/speaker-diarization-3.1" target="_blank" rel="noopener" class="text-[10px] text-brand hover:underline">
+        <a href="https://huggingface.co/pyannote/speaker-diarization-3.1" target="_blank" rel="noopener" class="text-[13px] text-brand hover:underline">
           Accept license ↗
         </a>
       </div>
 
       <div class="grid grid-cols-3 gap-2">
         <div>
-          <label for="num-speakers-input" class="mb-1 block text-[10px] text-ink-muted">Exact</label>
+          <label for="num-speakers-input" class="mb-1 block text-[13px] text-ink-muted">Exact</label>
           <input
             id="num-speakers-input"
             type="number"
@@ -94,7 +94,7 @@
           />
         </div>
         <div>
-          <label for="min-speakers-input" class="mb-1 block text-[10px] text-ink-muted">Min</label>
+          <label for="min-speakers-input" class="mb-1 block text-[13px] text-ink-muted">Min</label>
           <input
             id="min-speakers-input"
             type="number"
@@ -104,7 +104,7 @@
           />
         </div>
         <div>
-          <label for="max-speakers-input" class="mb-1 block text-[10px] text-ink-muted">Max</label>
+          <label for="max-speakers-input" class="mb-1 block text-[13px] text-ink-muted">Max</label>
           <input
             id="max-speakers-input"
             type="number"

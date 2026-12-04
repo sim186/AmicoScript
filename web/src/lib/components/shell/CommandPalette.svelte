@@ -102,7 +102,7 @@
               {/if}
             </span>
             {#if row.metaHtml}
-              <span class="flex shrink-0 items-center gap-1.5 text-[10px] text-ink-muted">{@html row.metaHtml}</span>
+              <span class="flex shrink-0 items-center gap-1.5 text-[12px] text-ink-muted">{@html row.metaHtml}</span>
             {/if}
           </li>
         {/each}

@@ -15,13 +15,17 @@
     segment,
     query,
     showActions,
+    showSpeaker = true,
     onRenameSpeaker,
   }: {
     segment: TranscriptSegment;
     query: string;
     showActions: boolean;
+    showSpeaker?: boolean;
     onRenameSpeaker: (name: string) => void;
   } = $props();
+
+  const anySelected = $derived(transcriptState.selectedSegmentIds.size > 0);
 
   let editing = $state(false);
   let draft = $state("");
@@ -79,97 +83,82 @@
   bind:this={rowEl}
   role="listitem"
   aria-current={isActive ? "true" : undefined}
-  onclick={onRowClick}
-  class="group cursor-pointer rounded-r-xl border-l-[3px] bg-surface py-3 pl-4 pr-5 transition {isActive
-    ? 'border-brand bg-brand-muted/20'
-    : segment.edited
-      ? 'border-amber-400 hover:border-brand hover:bg-[#f8f7ff]'
-      : 'border-border hover:border-brand hover:bg-[#f8f7ff]'}"
+  class="group relative grid grid-cols-[64px_minmax(0,1fr)] gap-5 rounded-xl px-4 py-3.5 transition {isActive
+    ? 'bg-brand-muted'
+    : isSelected
+      ? 'bg-selected'
+      : 'hover:bg-surface-alt/70'}"
 >
-  <div class="mb-0.5 flex items-baseline gap-1">
+  <div class="flex flex-col items-start gap-2 pt-[3px]">
+    <button
+      type="button"
+      onclick={onRowClick}
+      aria-label="Play from {fmtDur(segment.start)}"
+      class="text-left text-sm tabular-nums {isActive ? 'font-bold text-brand' : 'text-ink-muted hover:text-ink'}"
+    >
+      {fmtDur(segment.start)}
+    </button>
     {#if showActions}
       <input
         type="checkbox"
         checked={isSelected}
-        onclick={(e) => {
-          e.stopPropagation();
-          toggleSegmentSelection(segment.id, e.shiftKey);
-        }}
-        class="mr-1.5 shrink-0 cursor-pointer rounded border-border text-brand focus:ring-brand"
+        aria-label="Select line at {fmtDur(segment.start)}"
+        onclick={(e) => toggleSegmentSelection(segment.id, e.shiftKey)}
+        class="h-4 w-4 cursor-pointer accent-brand transition {anySelected || isSelected ? '' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'}"
       />
     {/if}
-    {#if segment.speaker}
-      <button
-        type="button"
-        onclick={(e) => {
-          e.stopPropagation();
-          onRenameSpeaker(segment.speaker!);
-        }}
-        title="Rename speaker"
-        class="mr-2 text-xs font-semibold hover:underline"
-        style="color: {speakerTextColor(segment.speaker)}"
-      >
-        {segment.speaker}
-      </button>
-    {/if}
-    <span class="font-mono text-xs text-ink-muted">{fmtDur(segment.start)}</span>
-    {#if showActions}
-      <div role="presentation" class="ml-auto flex items-center gap-1" onclick={(e) => e.stopPropagation()}>
-        {#if translating}
-          <svg class="h-3.5 w-3.5 animate-spin text-brand" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-        {:else if segment.edited}
-          <button title="Reset to original text" onclick={() => resetSegment(segment.id)} class="p-1 text-ink-muted transition hover:text-brand">
-            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
-              ><path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              /></svg
-            >
-          </button>
-        {:else}
-          <button title="Translate segment" onclick={onTranslateClick} class="p-1 text-ink-muted transition hover:text-brand">
-            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
-              ><path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-              /></svg
-            >
-          </button>
-        {/if}
-        <button title="Edit segment text" onclick={startEdit} class="p-1 text-ink-muted transition hover:text-brand">
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
-            ><path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-            /></svg
-          >
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-1">
+    {#if segment.speaker && showSpeaker}
+        <button
+          type="button"
+          onclick={() => onRenameSpeaker(segment.speaker!)}
+          title="Rename speaker"
+          class="text-sm font-bold hover:underline"
+          style="color: {speakerTextColor(segment.speaker)}"
+        >
+          {segment.speaker}
         </button>
+      {/if}
+      {#if showActions && !editing}
+        <div class="absolute top-2 right-2 flex items-center rounded-lg bg-surface/90 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+          {#if translating}
+            <span class="px-2 text-[13px] text-ink-muted">Translating</span>
+          {:else if segment.edited}
+            <button type="button" title="Undo my edits" aria-label="Undo my edits" onclick={() => resetSegment(segment.id)} class="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-alt hover:text-ink">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>
+            </button>
+          {:else}
+            <button type="button" title="Translate this line" aria-label="Translate this line" onclick={onTranslateClick} class="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-alt hover:text-ink">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2m1 9.5A18 18 0 0 1 6.4 9m6.1 9h7M11 21l5-10 5 10M12.75 5C11.78 10.77 8.07 15.61 3 18.13" /></svg>
+            </button>
+          {/if}
+          <button type="button" title="Edit this line" aria-label="Edit this line" onclick={startEdit} class="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-alt hover:text-ink">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.86 3.49a2.25 2.25 0 1 1 3.18 3.18L7.5 19.21l-4 1 1-4z" /></svg>
+          </button>
+        </div>
+      {/if}
+    {#if editing}
+      <label class="sr-only" for="seg-edit-{segment.id}">Line text</label>
+      <textarea
+        id="seg-edit-{segment.id}"
+        bind:value={draft}
+        onkeydown={onEditKeydown}
+        rows="3"
+        class="w-full rounded-lg border-2 border-brand bg-surface px-3 py-2 font-serif text-[18px] leading-relaxed outline-none"
+      ></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <span class="mr-auto text-[13px] text-ink-muted">Ctrl+Enter saves, Esc cancels</span>
+        <button type="button" onclick={cancelEdit} class="h-9 rounded-lg px-3 text-sm text-ink-muted hover:bg-surface-alt">Cancel</button>
+        <button type="button" onclick={commitEdit} class="h-9 rounded-lg bg-brand px-4 text-sm text-white hover:bg-brand-hover">Save</button>
       </div>
+    {:else}
+      <p class="max-w-[66ch] font-serif text-[18px] leading-[1.65]" ondblclick={() => showActions && startEdit()}>{@html highlighted(segment.text)}</p>
+      {#if segment.translation}
+        <p class="max-w-[66ch] font-serif text-[16px] leading-[1.6] text-ink-muted italic">{segment.translation}</p>
+      {/if}
+      {#if segment.edited}<span class="text-[12px] text-warning">Edited</span>{/if}
     {/if}
   </div>
-  {#if editing}
-    <textarea
-      bind:value={draft}
-      onkeydown={onEditKeydown}
-      onclick={(e) => e.stopPropagation()}
-      rows="3"
-      class="mt-2 w-full rounded-md border border-brand px-2 py-1.5 text-sm focus:outline-none"
-    ></textarea>
-    <div role="presentation" class="mt-2 flex justify-end gap-2" onclick={(e) => e.stopPropagation()}>
-      <button onclick={cancelEdit} class="rounded bg-surface-alt px-3 py-1 text-xs transition hover:bg-border">Cancel</button>
-      <button onclick={commitEdit} class="rounded bg-brand px-3 py-1 text-xs font-semibold text-white transition hover:bg-brand-hover">Save</button>
-    </div>
-  {:else}
-    <p class="text-sm leading-relaxed text-ink">{@html highlighted(segment.text)}</p>
-    {#if segment.translation}
-      <p class="mt-1 text-sm italic leading-relaxed text-ink-muted">{segment.translation}</p>
-    {/if}
-  {/if}
 </div>

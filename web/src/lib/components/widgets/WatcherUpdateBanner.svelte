@@ -14,7 +14,7 @@
 </script>
 
 {#if watcherState.updateBannerVisible}
-  <div class="flex items-center justify-between gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-amber-300">
+  <div class="flex items-center justify-between gap-3 border-b border-warning/30 bg-warning/10 px-4 py-3 text-warning">
     <p id="watcher-update-text" class="text-sm">
       {errorMsg || "A newer version of the meeting-capture helper is available."}
     </p>
@@ -22,11 +22,11 @@
       <button
         onclick={onUpdate}
         disabled={updating}
-        class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-amber-700 disabled:opacity-60"
+        class="rounded-lg bg-warning px-3 py-1.5 text-sm font-medium text-white transition hover:bg-warning/90 disabled:opacity-60"
       >
         {updating ? "Updating…" : "Update now"}
       </button>
-      <button onclick={dismissWatcherUpdateBanner} class="text-amber-400 hover:text-amber-300" aria-label="Dismiss">
+      <button onclick={dismissWatcherUpdateBanner} class="text-warning hover:text-warning" aria-label="Dismiss">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>

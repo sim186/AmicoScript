@@ -4,22 +4,22 @@
 
   const statusLine = $derived(
     watcherState.alive && watcherState.unsupported
-      ? `● Helper running — ${watcherState.unsupported}`
+      ? `The call recorder is running. ${watcherState.unsupported}`
       : watcherState.alive
         ? watcherState.recording
-          ? "● Helper running — recording"
-          : "● Helper running"
+          ? "The call recorder is running and recording now."
+          : "The call recorder is running."
         : watcherState.canInstall
-          ? "● Helper not running"
-          : "● Helper not running — no setup available for this system",
+          ? "The call recorder isn't running. Set it up below."
+          : "The call recorder isn't available on this system.",
   );
   const statusClass = $derived(
     watcherState.alive && watcherState.unsupported
-      ? "text-amber-400"
+      ? "text-warning"
       : watcherState.alive
         ? "text-good"
         : watcherState.canInstall
-          ? "text-amber-400"
+          ? "text-warning"
           : "text-ink-muted",
   );
 </script>
@@ -32,10 +32,10 @@
       onchange={toggleMeetingCapture}
       label="Enable meeting auto-capture"
     />
-    <span class="text-sm text-ink">Meeting auto-capture</span>
+    <span class="text-[15px] text-ink">Record calls automatically</span>
   </div>
 
-  <p id="watcher-state-line" class="text-[10px] leading-tight {statusClass}">{statusLine}</p>
+  <p id="watcher-state-line" class="text-[13px] leading-tight {statusClass}">{statusLine}</p>
 
   {#if watcherState.installer && !watcherState.alive}
     <a
@@ -43,7 +43,7 @@
       href={watcherState.installer.url}
       download={watcherState.installer.name}
       title={watcherState.installer.hint}
-      class="text-[10px] font-semibold text-brand hover:underline"
+      class="text-[13px] font-semibold text-brand hover:underline"
     >
       Set it up ({watcherState.installer.name})
     </a>
@@ -51,9 +51,9 @@
 
   <div class="flex items-center gap-2 border-t border-border pt-3">
     <Toggle id="auto-summary-toggle" checked={autoSummaryState.enabled} onchange={toggleAutoSummary} label="Auto-summarize meetings" />
-    <span class="text-sm text-ink">Auto-summarize meetings</span>
+    <span class="text-[15px] text-ink">Write a summary when a call ends</span>
   </div>
   {#if !autoSummaryState.llmConfigured}
-    <p id="auto-summary-hint" class="text-[10px] leading-tight text-ink-muted">Configure an LLM below to enable this.</p>
+    <p id="auto-summary-hint" class="text-[13px] leading-tight text-ink-muted">Needs an AI model. Set one up under AI.</p>
   {/if}
 </div>
