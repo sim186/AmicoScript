@@ -2103,6 +2103,75 @@
         ]
       }
     },
+    "/api/models/disk": {
+      "get": {
+        "description": "The speech models this app has downloaded, with their size on disk.",
+        "operationId": "get_models_on_disk_api_models_disk_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Models On Disk Api Models Disk Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Models On Disk",
+        "tags": [
+          "Releases"
+        ]
+      }
+    },
+    "/api/models/disk/{repo_id}": {
+      "delete": {
+        "description": "Delete a downloaded model. It is downloaded again when next needed.",
+        "operationId": "delete_model_on_disk_api_models_disk__repo_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "repo_id",
+            "required": true,
+            "schema": {
+              "title": "Repo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Model On Disk Api Models Disk  Repo Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Model On Disk",
+        "tags": [
+          "Releases"
+        ]
+      }
+    },
     "/api/recordings/bulk-export/md": {
       "post": {
         "operationId": "bulk_export_md_api_recordings_bulk_export_md_post",

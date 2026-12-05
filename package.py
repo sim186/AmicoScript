@@ -169,7 +169,8 @@ def build():
             args.append('--hidden-import=faster_whisper')
             args.append('--collect-data=faster_whisper')
         if _importlib_util.find_spec('huggingface_hub') is not None:
-            # Imported dynamically via importlib in backend/resource_downloader.py
+            # Imported inside functions (backend/core/model_store.py), which
+            # PyInstaller's static analysis does not follow
             args.append('--hidden-import=huggingface_hub')
         # Native desktop shell. Without pywebview the bundle still builds and
         # runs, it just falls back to opening a system browser tab (run.py).

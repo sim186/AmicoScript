@@ -11,6 +11,7 @@ from typing import Any
 import ffmpeg_helper
 import config
 import state
+from core import asr_parakeet
 from core.audio_utils import convert_audio_for_transcription
 from core.colab_proxy import handle_colab_job
 from core.diarization import run_diarization_phase, resolve_device
@@ -78,13 +79,12 @@ def get_whisper_model(
     device: str = "auto",
     device_index: int = 0,
 ) -> tuple[Any, str]:
-    """Return cached WhisperModel and active device for the provided config."""
-    from faster_whisper import WhisperModel
+    """Return cached WhisperModel and active device for the provided config.
 
-    try:
-        from backend import resource_downloader
-    except ImportError:
-        import resource_downloader
+    WhisperModel downloads the model itself when it is missing, into the
+    Hugging Face cache where core.model_store finds it.
+    """
+    from faster_whisper import WhisperModel
 
     cache_key = (model_name, compute_type, device, device_index)
     with state._model_lock:
@@ -104,10 +104,6 @@ def get_whisper_model(
 
         requested_device = device
         try:
-            try:
-                resource_downloader.ensure_whisper_model(model_name)
-            except Exception:
-                pass
             model = WhisperModel(
                 model_name,
                 device=requested_device,
@@ -167,6 +163,9 @@ def run_transcription_phase(job_id: str) -> tuple[list[dict], dict]:
         max(current_progress, 0.03),
         TRANSCRIPTION_LOADING_MODEL.format(model=opts["model"]),
     )
+
+    if asr_parakeet.is_parakeet_model(opts["model"]):
+        return _run_parakeet_phase(job_id)
 
     requested_device = opts.get("device", "auto")
     _ensure_cuda_runtime(job_id, requested_device)
@@ -357,6 +356,64 @@ def run_transcription_phase(job_id: str) -> tuple[list[dict], dict]:
                     close_fn()
                 except (RuntimeError, OSError):
                     pass
+
+
+class _ParakeetCancelled(Exception):
+    pass
+
+
+def _run_parakeet_phase(job_id: str) -> tuple[list[dict], dict]:
+    """Transcribe with Parakeet on Apple Silicon. Same return shape as the Whisper path."""
+    job = state.jobs[job_id]
+    opts = job["options"]
+
+    model = asr_parakeet.get_parakeet_model(opts["model"])
+    append_job_log(job_id, "INFO", "Transcribing on the Apple GPU (parakeet-mlx)")
+    if opts.get("language"):
+        append_job_log(
+            job_id, "INFO", "Parakeet detects the language itself; the language setting is ignored"
+        )
+
+    # parakeet-mlx decodes audio by running the ffmpeg it finds on PATH.
+    ffmpeg_path = ffmpeg_helper.get_ffmpeg_path()
+    if ffmpeg_path is not None:
+        os.environ["PATH"] = str(Path(ffmpeg_path).parent) + os.pathsep + os.environ.get("PATH", "")
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError(
+            "FFmpeg is required for Parakeet but was not found. Install ffmpeg or allow the app to download it."
+        )
+
+    audio_path = convert_audio_for_transcription(
+        job_id,
+        job["file_path"],
+        force=bool(opts.get("force_normalize_audio", False)),
+    )
+
+    push_event(
+        job_id,
+        "transcribing",
+        max(float(job.get("progress", 0.0) or 0.0), 0.05),
+        TRANSCRIPTION_STARTING,
+    )
+
+    def _on_progress(fraction: float) -> None:
+        # parakeet-mlx cannot stop mid-window; a cancel lands at the next window.
+        if job["cancel_flag"].is_set():
+            raise _ParakeetCancelled()
+        progress = max(float(job.get("progress", 0.0) or 0.0), 0.05 + 0.75 * fraction)
+        push_event(job_id, "transcribing", progress, f"Transcribing... {round(fraction * 100)}%")
+
+    try:
+        return asr_parakeet.transcribe(
+            model,
+            audio_path,
+            word_timestamps=bool(opts.get("word_timestamps", word_timestamps_default())),
+            on_progress=_on_progress,
+        )
+    except _ParakeetCancelled:
+        push_event(job_id, "cancelled", 0.0, TRANSCRIPTION_CANCELLED)
+        sync_job_to_db(job_id)
+        return [], {"cancelled": True}
 
 
 def finalize_transcription_result(

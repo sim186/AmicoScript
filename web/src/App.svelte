@@ -3,7 +3,7 @@
   import { installAuthAwareFetch } from "$lib/http";
   import { initAuth } from "$lib/auth.svelte";
   import { restoreDrawerState, initViewportTracking } from "$lib/session.svelte";
-  import { restoreTranscriptionSettings } from "$lib/transcribeOptions.svelte";
+  import { restoreTranscriptionSettings, loadModels, MODELS, selectModel } from "$lib/transcribeOptions.svelte";
   import { loadLlmSettingsFromServer, autoTestLlmConnection } from "$lib/llm.svelte";
   import { setMeetingCaptureToggleState, autoSummaryState, startWatcherPolling } from "$lib/watcher.svelte";
   import { fetchVersion, fetchLatestRelease } from "$lib/version.svelte";
@@ -27,11 +27,17 @@
     fetchVersion();
     fetchLatestRelease();
 
-    restoreTranscriptionSettings().then((restored) => {
+    const restoring = restoreTranscriptionSettings().then((restored) => {
       hfTokenPreview = restored.preview;
       hfTokenMasked = restored.masked;
       setMeetingCaptureToggleState(restored.meetingCaptureEnabled);
       autoSummaryState.enabled = restored.autoSummarizeMeetings;
+    });
+
+    // A saved model this server can't run (Parakeet chosen on a Mac, then the
+    // settings used elsewhere) would leave the picker blank and fail the job.
+    Promise.all([restoring, loadModels()]).then(([, loaded]) => {
+      if (loaded && !MODELS.some((m) => m.id === transcribeOptions.selectedModel)) selectModel("small");
     });
 
     loadLlmSettingsFromServer().then((configured) => {

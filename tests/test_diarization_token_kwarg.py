@@ -92,3 +92,30 @@ def test_run_diarization_skipped_without_token(monkeypatch) -> None:
     job = {"options": {"diarize": True, "hf_token": ""}, "file_path": "/tmp/x"}
     assert diarization.run_diarization_phase("job-2", [], job) == []
     assert any("warning" in tup for tup in pushes)
+
+
+def test_run_diarization_downloads_nothing_of_its_own(monkeypatch, tmp_path) -> None:
+    # A pre-download step used to fetch the pipeline config into
+    # AMICO_CACHE_DIR/pyannote/, which pyannote never reads, and set
+    # HUGGINGFACE_HUB_TOKEN as a side effect. from_pretrained gets the token
+    # itself and downloads into the Hugging Face cache.
+    captured: dict = {}
+    _install_fake_pyannote(monkeypatch, "token", captured)
+    monkeypatch.setenv("AMICO_CACHE_DIR", str(tmp_path))
+    monkeypatch.delenv("HUGGINGFACE_HUB_TOKEN", raising=False)
+
+    from core import diarization
+
+    monkeypatch.setattr(diarization, "inject_torchcodec_shim", lambda: None)
+    monkeypatch.setattr(diarization, "push_event", lambda *a, **k: None)
+    monkeypatch.setattr(diarization, "append_job_log", lambda *a, **k: None)
+    monkeypatch.setattr(
+        diarization, "convert_audio_for_diarization", lambda *a, **k: "/tmp/fake.wav"
+    )
+
+    segments = [{"start": 0.0, "end": 5.0, "text": "hi", "speaker": ""}]
+    job = {"options": {"diarize": True, "hf_token": "hf_abc123"}, "file_path": "/tmp/x.mp3"}
+
+    assert diarization.run_diarization_phase("job-3", segments, job) == ["SPEAKER_00"]
+    assert list(tmp_path.iterdir()) == []
+    assert "HUGGINGFACE_HUB_TOKEN" not in __import__("os").environ

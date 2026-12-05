@@ -1,13 +1,40 @@
 import { clientLog } from "./consoleLog.svelte";
 
-export const MODELS = [
+export interface ModelInfo {
+  id: string;
+  name: string;
+  params: string;
+  note: string;
+  engine?: string;
+}
+
+/**
+ * The transcription models this server can run, from /api/models (which
+ * offers Parakeet only on Apple Silicon). Starts as the Whisper models every
+ * server has, so the pickers are never empty before the request returns.
+ */
+export const MODELS: ModelInfo[] = $state([
   { id: "tiny", name: "Tiny", params: "~39M", note: "Fastest · lowest accuracy" },
   { id: "base", name: "Base", params: "~74M", note: "Fast" },
   { id: "small", name: "Small", params: "~244M", note: "Balanced" },
   { id: "medium", name: "Medium", params: "~769M", note: "High accuracy" },
   { id: "large-v2", name: "Large v2", params: "~1.5B", note: "Best accuracy" },
   { id: "large-v3", name: "Large v3", params: "~1.5B", note: "Best accuracy+" },
-] as const;
+]);
+
+/** Returns true once the server's list is in place. */
+export async function loadModels(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/models");
+    if (!res.ok) return false;
+    const list = (await res.json()) as ModelInfo[];
+    if (!Array.isArray(list) || !list.length) return false;
+    MODELS.splice(0, MODELS.length, ...list);
+    return true;
+  } catch {
+    return false; /* keep the built-in list */
+  }
+}
 
 export const LANGUAGES: [string, string][] = [
   ["", "any language"],

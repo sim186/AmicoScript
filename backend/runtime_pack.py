@@ -68,7 +68,7 @@ class RuntimePackError(RuntimeError):
 
 
 def _cache_root() -> Path:
-    """Match resource_downloader, so every downloaded asset lives together."""
+    """Under the app's own cache folder (AMICO_CACHE_DIR, default ~/.cache/amicoscript)."""
     root = os.environ.get("AMICO_CACHE_DIR") or str(Path.home() / ".cache" / "amicoscript")
     return Path(root) / "runtime"
 
