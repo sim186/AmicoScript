@@ -5,6 +5,7 @@
   import MeetingCaptureSection from "../sidebar/MeetingCaptureSection.svelte";
   import LlmSettingsSection from "../sidebar/LlmSettingsSection.svelte";
   import BenchmarkSection from "../sidebar/BenchmarkSection.svelte";
+  import ModelStorageSection from "../sidebar/ModelStorageSection.svelte";
   import SecuritySection from "../sidebar/SecuritySection.svelte";
   import BackupSection from "../sidebar/BackupSection.svelte";
 
@@ -65,6 +66,8 @@
       <CloudPowerSection />
       {@render block("Speed test", "Measures how fast this computer transcribes a short clip, so you can pick a model.")}
       <BenchmarkSection />
+      {@render block("Downloaded models", "Models take up disk space once downloaded. Delete the ones you no longer use to free it.")}
+      <ModelStorageSection />
     </section>
 
     <section id="settings-general" aria-labelledby="h-calls" class="flex scroll-mt-8 flex-col gap-6">

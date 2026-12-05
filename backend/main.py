@@ -14,6 +14,13 @@ from pathlib import Path
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
+# Download models over plain HTTPS rather than Hugging Face's Xet transfer
+# client. Xet was seen to stall at 0 bytes for close to an hour on a 2.5 GB
+# Parakeet download, while plain HTTPS fetched the same file in under four
+# minutes. huggingface_hub reads this when it is first imported, so it has to
+# be set here. setdefault, so anyone who wants Xet can still turn it back on.
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
 _STDIO_FALLBACK_HANDLES = []
 
 
