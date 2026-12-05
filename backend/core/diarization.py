@@ -281,15 +281,8 @@ def run_diarization_phase(job_id: str, segments_list: list[dict], job: dict) -> 
     inject_torchcodec_shim()
     inject_torch_load_shim()
 
-    try:
-        try:
-            from backend import resource_downloader as _rd
-        except ImportError:
-            import resource_downloader as _rd
-        _rd.ensure_pyannote_model(DIARIZATION_MODEL, opts.get("hf_token"))
-    except Exception:
-        pass
-
+    # Pipeline.from_pretrained downloads the model itself, into the Hugging
+    # Face cache, with the token passed to it below.
     pipeline, active_device = get_diarization_pipeline(
         opts["hf_token"],
         device=opts.get("device", "auto"),
