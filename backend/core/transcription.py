@@ -79,13 +79,12 @@ def get_whisper_model(
     device: str = "auto",
     device_index: int = 0,
 ) -> tuple[Any, str]:
-    """Return cached WhisperModel and active device for the provided config."""
-    from faster_whisper import WhisperModel
+    """Return cached WhisperModel and active device for the provided config.
 
-    try:
-        from backend import resource_downloader
-    except ImportError:
-        import resource_downloader
+    WhisperModel downloads the model itself when it is missing, into the
+    Hugging Face cache where core.model_store finds it.
+    """
+    from faster_whisper import WhisperModel
 
     cache_key = (model_name, compute_type, device, device_index)
     with state._model_lock:
@@ -105,10 +104,6 @@ def get_whisper_model(
 
         requested_device = device
         try:
-            try:
-                resource_downloader.ensure_whisper_model(model_name)
-            except Exception:
-                pass
             model = WhisperModel(
                 model_name,
                 device=requested_device,

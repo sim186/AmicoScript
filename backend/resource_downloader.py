@@ -26,31 +26,11 @@ def _cache_root() -> str:
     return os.environ.get("AMICO_CACHE_DIR") or str(Path.home() / ".cache" / "amicoscript")
 
 
-def ensure_whisper_model(model_name: str, progress_callback: Optional[ProgressCallback] = None) -> str:
-    """Ensure the Whisper model assets for `model_name` are present.
-
-    Returns the path to the cached model directory. If `huggingface_hub` is not
-    available, raises RuntimeError. `progress_callback` is an optional hook
-    called as `progress_callback(done, total)`; currently coarse-grained.
-    """
-    hf_spec = importlib.util.find_spec("huggingface_hub")
-    dest = Path(_cache_root()) / "whisper" / model_name
-    if dest.exists():
-        return str(dest)
-    if hf_spec is None:
-        raise RuntimeError("huggingface_hub is required to download Whisper models; install it or pre-bundle models.")
-
-    hf_mod = importlib.import_module("huggingface_hub")
-    dest.mkdir(parents=True, exist_ok=True)
-    try:
-        if progress_callback:
-            progress_callback(0, 1)
-        hf_mod.snapshot_download(repo_id=model_name, cache_dir=str(dest))
-        if progress_callback:
-            progress_callback(1, 1)
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"Failed to download Whisper model {model_name}: {exc}") from exc
-    return str(dest)
+# There is no ensure_whisper_model: faster-whisper's WhisperModel downloads
+# its own model. The helper that used to be here passed the app's model name
+# ("small") to snapshot_download as a repo id, which does not exist; the
+# error was swallowed, and the empty folder it left behind under
+# whisper/<name> made every later call skip straight past it.
 
 
 def ensure_pyannote_model(model_id: str, hf_token: Optional[str] = None, progress_callback: Optional[ProgressCallback] = None) -> str:

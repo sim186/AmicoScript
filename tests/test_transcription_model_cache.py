@@ -31,11 +31,7 @@ def _setup_fake_modules(monkeypatch):
     _reset_state()
 
     fake_faster_whisper = types.SimpleNamespace(WhisperModel=_FakeWhisperModel)
-    fake_downloader = types.SimpleNamespace(ensure_whisper_model=lambda _: None)
-
     monkeypatch.setitem(sys.modules, "faster_whisper", fake_faster_whisper)
-    monkeypatch.setitem(sys.modules, "backend.resource_downloader", fake_downloader)
-    monkeypatch.setitem(sys.modules, "resource_downloader", fake_downloader)
 
     yield
 
@@ -57,3 +53,15 @@ def test_get_whisper_model_cache_miss_when_config_changes() -> None:
 
     assert model1 is not model2
     assert len(_FakeWhisperModel.created) == 2
+
+
+def test_loading_a_model_leaves_no_empty_folder_behind(tmp_path, monkeypatch) -> None:
+    # A pre-download step used to pass "small" to snapshot_download as a repo
+    # id, fail quietly, and leave an empty whisper/small folder that made it
+    # skip itself forever after. WhisperModel downloads its own model.
+    monkeypatch.setenv("AMICO_CACHE_DIR", str(tmp_path))
+
+    transcription.get_whisper_model("small", compute_type="int8", device="cpu", device_index=0)
+
+    assert list(tmp_path.iterdir()) == []
+    assert _FakeWhisperModel.created == [("small", "cpu", "int8", 0)]
